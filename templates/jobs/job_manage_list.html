@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}My Postings · RATS{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+    <div>
+      <h1 class="h3 mb-1">My postings</h1>
+      <p class="text-dim mb-0">Manage the roles you've created.</p>
+    </div>
+    <a href="{% url 'jobs:create' %}" class="btn btn-glossy"><i class="bi bi-plus-lg me-1"></i>New job posting</a>
+  </div>
+
+  {% if jobs %}
+  <div class="glass-panel p-3">
+    <div class="table-responsive">
+      <table class="table table-rats mb-0">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Department</th>
+            <th>Status</th>
+            <th>Applicants</th>
+            <th>Posted</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for job in jobs %}
+          <tr>
+            <td class="fw-semibold" style="color: var(--text-hi);">{{ job.title }}</td>
+            <td>{{ job.department }}</td>
+            <td>
+              <span class="badge-status {% if job.status == 'open' %}success{% elif job.status == 'draft' %}warning{% else %}muted{% endif %}">
+                {{ job.get_status_display }}
+              </span>
+            </td>
+            <td><a href="{% url 'applications:job_applicants' job.pk %}">{{ job.applicant_count }} applicant{{ job.applicant_count|pluralize }}</a></td>
+            <td class="text-dim small">{{ job.created_at|date:"M j, Y" }}</td>
+            <td class="text-end">
+              <a href="{% url 'jobs:update' job.pk %}" class="btn btn-ghost-sm">Edit</a>
+              <a href="{% url 'jobs:delete' job.pk %}" class="btn btn-ghost-sm">Delete</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state glass-panel">
+    <div class="icon-glow"><i class="bi bi-briefcase"></i></div>
+    <p class="mb-3">You haven't posted any roles yet.</p>
+    <a href="{% url 'jobs:create' %}" class="btn btn-glossy">Post your first job</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

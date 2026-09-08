@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Open Roles · RATS{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="mb-4">
+    <h1 class="h3 mb-1">Open roles</h1>
+    <p class="text-dim">Find your next opportunity and apply in minutes.</p>
+  </div>
+
+  <form method="get" class="glass-panel p-3 mb-4">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label mb-1">Search</label>
+        <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Job title or keyword">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label mb-1">Department</label>
+        <select name="department" class="form-select">
+          <option value="">All departments</option>
+          {% for dept in departments %}
+            <option value="{{ dept }}" {% if dept == department %}selected{% endif %}>{{ dept }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label mb-1">Location</label>
+        <input type="text" name="location" value="{{ location }}" class="form-control" placeholder="City or remote">
+      </div>
+      <div class="col-md-1">
+        <button type="submit" class="btn btn-glossy w-100"><i class="bi bi-search"></i></button>
+      </div>
+    </div>
+  </form>
+
+  {% if page_obj.object_list %}
+  <div class="row g-4">
+    {% for job in page_obj %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card-rats h-100 p-4 d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h2 class="h5 mb-0">{{ job.title }}</h2>
+          <span class="badge-status violet">{{ job.get_employment_type_display }}</span>
+        </div>
+        <div class="text-dim small mb-3"><i class="bi bi-geo-alt me-1"></i>{{ job.location }} · {{ job.department }}</div>
+        <p class="mb-3" style="flex-grow:1;">{{ job.description|truncatewords:18 }}</p>
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="fw-semibold" style="color: var(--text-hi);">{{ job.salary_range_display }}</span>
+          {% if job.pk in already_applied_ids %}
+            <span class="badge-status success">Applied</span>
+          {% else %}
+            <a href="{% url 'jobs:detail' job.pk %}" class="btn btn-ghost-sm">View & apply</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.has_other_pages %}
+  <nav class="mt-4">
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&department={{ department }}&location={{ location }}">Previous</a></li>
+      {% endif %}
+      {% for num in page_obj.paginator.page_range %}
+        <li class="page-item {% if num == page_obj.number %}active{% endif %}">
+          <a class="page-link" href="?page={{ num }}&q={{ query }}&department={{ department }}&location={{ location }}">{{ num }}</a>
+        </li>
+      {% endfor %}
+      {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&department={{ department }}&location={{ location }}">Next</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="empty-state glass-panel">
+    <div class="icon-glow"><i class="bi bi-search"></i></div>
+    <p class="mb-0">No roles match your filters. Try widening your search.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

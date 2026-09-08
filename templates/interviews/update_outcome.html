@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Interview Outcome · RATS{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 620px;">
+  <div class="glass-panel p-4 p-md-5">
+    <h1 class="h4 mb-1">Record outcome</h1>
+    <p class="text-dim mb-4">
+      {{ interview.application.applicant.get_full_name|default:interview.application.applicant.username }}
+      — {{ interview.application.job.title }}
+    </p>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Outcome</label>
+        {{ form.outcome }}
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Notes</label>
+        {{ form.notes }}
+      </div>
+      <button type="submit" class="btn btn-glossy w-100">Save outcome</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

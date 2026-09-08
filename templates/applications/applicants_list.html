@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Applicants · {{ job.title }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <a href="{% url 'jobs:manage_list' %}" class="text-dim small"><i class="bi bi-arrow-left me-1"></i>Back to my postings</a>
+
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3 mb-4">
+    <div>
+      <h1 class="h3 mb-1">{{ job.title }}</h1>
+      <p class="text-dim mb-0">{{ applications|length }} applicant{{ applications|length|pluralize }}</p>
+    </div>
+    <form method="get" class="d-flex gap-2">
+      <select name="status" class="form-select" onchange="this.form.submit()">
+        <option value="">All statuses</option>
+        {% for key, label in status_choices %}
+          <option value="{{ key }}" {% if key == status_filter %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+
+  {% if applications %}
+  <div class="glass-panel p-3">
+    <div class="table-responsive">
+      <table class="table table-rats mb-0">
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Status</th>
+            <th>Applied</th>
+            <th>Resume</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for app in applications %}
+          <tr>
+            <td class="fw-semibold" style="color: var(--text-hi);">{{ app.applicant.get_full_name|default:app.applicant.username }}</td>
+            <td><span class="badge-status {{ app.status_color }}">{{ app.get_status_display }}</span></td>
+            <td class="text-dim small">{{ app.applied_at|date:"M j, Y" }}</td>
+            <td><a href="{{ app.resume.url }}" target="_blank"><i class="bi bi-file-earmark-text"></i></a></td>
+            <td class="text-end"><a href="{% url 'applications:detail' app.pk %}" class="btn btn-ghost-sm">Review</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="empty-state glass-panel">
+    <div class="icon-glow"><i class="bi bi-people"></i></div>
+    <p class="mb-0">No applicants match this filter yet.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

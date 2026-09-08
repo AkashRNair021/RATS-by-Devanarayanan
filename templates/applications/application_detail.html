@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Application · {{ application.job.title }}{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 820px;">
+  <div class="glass-panel p-4 p-md-5">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+      <div>
+        <h1 class="h4 mb-1">{{ application.job.title }}</h1>
+        <p class="text-dim mb-0">
+          {% if is_recruiter %}
+            Candidate: <strong style="color: var(--text-hi);">{{ application.applicant.get_full_name|default:application.applicant.username }}</strong>
+          {% else %}
+            {{ application.job.department }} · {{ application.job.location }}
+          {% endif %}
+        </p>
+      </div>
+      <span class="badge-status {{ application.status_color }} fs-6">{{ application.get_status_display }}</span>
+    </div>
+
+    <div class="progress-rats my-3">
+      <div class="fill" data-progress="{{ application.progress_percent }}"></div>
+    </div>
+
+    <div class="row g-3 my-2">
+      <div class="col-md-6">
+        <div class="stat-card">
+          <div class="stat-label mb-1">Resume</div>
+          <a href="{{ application.resume.url }}" target="_blank" class="fw-semibold"><i class="bi bi-file-earmark-arrow-down me-1"></i>Download resume</a>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="stat-card">
+          <div class="stat-label mb-1">Applied</div>
+          <div class="fw-semibold" style="color: var(--text-hi);">{{ application.applied_at|date:"M j, Y, g:i A" }}</div>
+        </div>
+      </div>
+    </div>
+
+    {% if application.cover_letter %}
+    <h2 class="h6 text-dim mt-4">Cover letter</h2>
+    <p style="white-space: pre-line;">{{ application.cover_letter }}</p>
+    {% endif %}
+
+    {% if is_recruiter %}
+      <hr class="divider-violet my-4">
+      <h2 class="h6 text-dim mb-3">Update status</h2>
+      <form method="post" class="row g-2 align-items-end">
+        {% csrf_token %}
+        <div class="col-md-5">
+          <label class="form-label">Status</label>
+          {{ status_form.status }}
+        </div>
+        <div class="col-md-5">
+          <label class="form-label">Note</label>
+          {{ status_form.note }}
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-glossy w-100">Update</button>
+        </div>
+      </form>
+      <a href="{% url 'interviews:schedule' application.pk %}" class="btn btn-outline-glossy mt-3">
+        <i class="bi bi-calendar-event me-1"></i>Schedule interview
+      </a>
+    {% elif application.status != 'withdrawn' and application.status != 'rejected' %}
+      <hr class="divider-violet my-4">
+      <form method="post" action="{% url 'applications:withdraw' application.pk %}" onsubmit="return confirm('Withdraw this application?');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-glossy btn-sm">Withdraw application</button>
+      </form>
+    {% endif %}
+
+    {% if history %}
+    <hr class="divider-violet my-4">
+    <h2 class="h6 text-dim mb-3">Status history</h2>
+    <ul class="list-unstyled mb-0">
+      {% for h in history %}
+      <li class="d-flex justify-content-between border-bottom py-2" style="border-color: rgba(155,59,240,0.12) !important;">
+        <span><span class="badge-status violet me-2">{{ h.get_status_display }}</span>{{ h.note }}</span>
+        <span class="text-dim small">{{ h.changed_at|date:"M j, g:i A" }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

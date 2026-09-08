@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Delete posting · RATS{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 560px;">
+  <div class="glass-panel p-4 text-center">
+    <div class="icon-glow"><i class="bi bi-exclamation-triangle"></i></div>
+    <h1 class="h4 mb-2">Delete "{{ job.title }}"?</h1>
+    <p class="text-dim mb-4">This will permanently remove the posting and cannot be undone. Applications already submitted will remain on record.</p>
+    <form method="post" class="d-flex justify-content-center gap-2">
+      {% csrf_token %}
+      <a href="{% url 'jobs:manage_list' %}" class="btn btn-outline-glossy">Cancel</a>
+      <button type="submit" class="btn btn-glossy" style="background: linear-gradient(135deg, #f14b6d, #a3123a);">Delete permanently</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard · RATS{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 mb-1">Welcome back, {{ user.first_name|default:user.username }}</h1>
+  <p class="text-dim mb-4">Here's where your applications stand.</p>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="stat-card"><div class="stat-num">{{ total_applications }}</div><div class="stat-label">Total applications</div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="stat-card"><div class="stat-num">{{ active_applications }}</div><div class="stat-label">Active pipelines</div></div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-5">
+      <div class="glass-panel p-4 h-100">
+        <h2 class="h6 text-dim mb-3">Your pipeline breakdown</h2>
+        <div class="chart-box"><canvas id="statusChart" height="230"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="glass-panel p-4 h-100">
+        <h2 class="h6 text-dim mb-3">Recent applications</h2>
+        {% if applications %}
+        <ul class="list-unstyled mb-0">
+          {% for app in applications %}
+          <li class="py-2 border-bottom" style="border-color: rgba(155,59,240,0.12) !important;">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-semibold" style="color: var(--text-hi);">{{ app.job.title }}</span>
+              <span class="badge-status {{ app.status_color }}">{{ app.get_status_display }}</span>
+            </div>
+            <div class="progress-rats"><div class="fill" data-progress="{{ app.progress_percent }}"></div></div>
+          </li>
+          {% endfor %}
+        </ul>
+        <a href="{% url 'applications:my_applications' %}" class="btn btn-ghost-sm mt-3">View all applications</a>
+        {% else %}
+        <p class="text-dim mb-3">You haven't applied to any roles yet.</p>
+        <a href="{% url 'jobs:list' %}" class="btn btn-glossy">Browse open roles</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if upcoming_interviews %}
+  <div class="glass-panel p-4 mb-4">
+    <h2 class="h6 text-dim mb-3">Upcoming interviews</h2>
+    <ul class="list-unstyled mb-0">
+      {% for iv in upcoming_interviews %}
+      <li class="py-2 border-bottom" style="border-color: rgba(155,59,240,0.12) !important;">
+        <span class="fw-semibold" style="color: var(--text-hi);">{{ iv.application.job.title }}</span>
+        <span class="text-dim small"> · {{ iv.scheduled_for|date:"M j, Y, g:i A" }} · {{ iv.get_mode_display }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if recommended_jobs %}
+  <h2 class="h6 text-dim mb-3">You might also like</h2>
+  <div class="row g-3">
+    {% for job in recommended_jobs %}
+    <div class="col-md-6 col-lg-3">
+      <div class="card-rats p-3 h-100">
+        <h3 class="h6 mb-1">{{ job.title }}</h3>
+        <div class="text-dim small mb-2">{{ job.location }}</div>
+        <a href="{% url 'jobs:detail' job.pk %}" class="btn btn-ghost-sm w-100">View role</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const textColor = '#b9b0d6';
+  const statusData = JSON.parse('{{ status_chart|escapejs }}');
+  new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: {
+      labels: statusData.labels,
+      datasets: [{
+        data: statusData.data,
+        backgroundColor: ['#4bb7f0', '#9b3bf0', '#f0b23b', '#37d99a', '#f14b6d', '#756e91'],
+        borderColor: '#100c1c',
+        borderWidth: 2,
+      }]
+    },
+    options: {
+      plugins: { legend: { position: 'bottom', labels: { color: textColor, boxWidth: 12, padding: 14 } } },
+      cutout: '62%',
+    }
+  });
+</script>
+{% endblock %}

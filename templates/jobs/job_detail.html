@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}{{ job.title }} · RATS{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 900px;">
+  <a href="{% url 'jobs:list' %}" class="text-dim small"><i class="bi bi-arrow-left me-1"></i>Back to open roles</a>
+
+  <div class="glass-panel p-4 p-md-5 mt-3">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+      <div>
+        <span class="badge-status violet mb-2 d-inline-block">{{ job.get_employment_type_display }}</span>
+        <h1 class="h3 mb-1">{{ job.title }}</h1>
+        <p class="text-dim mb-0"><i class="bi bi-geo-alt me-1"></i>{{ job.location }} · {{ job.department }}</p>
+      </div>
+      <div class="text-end">
+        <div class="fw-semibold fs-5" style="color: var(--text-hi);">{{ job.salary_range_display }}</div>
+        <div class="text-dim small">{{ job.vacancies }} vacanc{{ job.vacancies|pluralize:"y,ies" }}</div>
+      </div>
+    </div>
+
+    <hr class="divider-violet">
+
+    <h2 class="h6 text-dim mt-4">About the role</h2>
+    <p style="white-space: pre-line;">{{ job.description }}</p>
+
+    <h2 class="h6 text-dim mt-4">What we're looking for</h2>
+    <ul>
+      {% for req in job.requirement_list %}
+        <li>{{ req }}</li>
+      {% endfor %}
+    </ul>
+
+    <div class="d-flex justify-content-between align-items-center mt-4 pt-3 divider-violet flex-wrap gap-2">
+      <span class="text-dim small">Posted {{ job.created_at|date:"M j, Y" }}{% if job.closing_date %} · Closes {{ job.closing_date|date:"M j, Y" }}{% endif %}</span>
+
+      {% if user.is_authenticated %}
+        {% if user.is_applicant %}
+          {% if has_applied %}
+            <span class="badge-status success">You've applied</span>
+          {% else %}
+            <a href="{% url 'applications:apply' job.pk %}" class="btn btn-glossy">Apply now</a>
+          {% endif %}
+        {% else %}
+          <span class="text-dim small">Signed in as HR — switch to an applicant account to apply.</span>
+        {% endif %}
+      {% else %}
+        <a href="{% url 'accounts:login' %}?next={% url 'jobs:detail' job.pk %}" class="btn btn-glossy">Sign in to apply</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

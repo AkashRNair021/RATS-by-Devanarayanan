@@ -1,0 +1,4 @@
+Django>=5.0,<5.3
+mysqlclient>=2.2.0        # only needed if USE_MYSQL=True — see README
+Pillow>=10.0.0            # image handling support
+gunicorn>=21.2.0          # production WSGI server (see Deployment in README)

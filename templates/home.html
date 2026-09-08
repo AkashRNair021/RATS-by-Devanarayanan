@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}RATS · Hire smarter, faster{% endblock %}
+
+{% block content %}
+<section class="position-relative overflow-hidden py-5">
+  <div class="hero-orb" style="top:-160px; right:-120px;"></div>
+  <div class="container position-relative py-4">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7 hero-enter">
+        <span class="role-chip mb-3 d-inline-block">Applicant Tracking, reimagined</span>
+        <h1 class="display-4 fw-bold mb-3">
+          Every application,<br><span class="glossy-text">tracked in one glowing pipeline.</span>
+        </h1>
+        <p class="fs-5 mb-4" style="max-width: 560px;">
+          RATS replaces spreadsheets and inbox chaos with a single dashboard for
+          posting roles, screening resumes, scheduling interviews, and watching
+          your hiring funnel move — in real time.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{% url 'jobs:list' %}" class="btn btn-glossy btn-lg">Browse open roles</a>
+          {% if not user.is_authenticated %}
+            <a href="{% url 'accounts:register' %}" class="btn btn-outline-glossy btn-lg">Create your applicant account</a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-5 hero-enter">
+        <div class="glass-panel p-4">
+          <div class="row g-3">
+            <div class="col-6">
+              <div class="stat-card h-100">
+                <div class="stat-num">{{ stats.open_roles }}</div>
+                <div class="stat-label">Open roles right now</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="stat-card h-100">
+                <div class="stat-num">{{ stats.total_jobs }}</div>
+                <div class="stat-label">Positions ever posted</div>
+              </div>
+            </div>
+            <div class="col-12">
+              <div class="stat-card">
+                <div class="d-flex align-items-center gap-3">
+                  <i class="bi bi-graph-up-arrow fs-3 text-violet"></i>
+                  <div>
+                    <div class="fw-semibold" style="color: var(--text-hi);">Live analytics dashboard</div>
+                    <div class="stat-label mb-0">Funnel charts update the moment a status changes.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4 flex-wrap gap-2">
+      <div>
+        <h2 class="h3 mb-1">Featured openings</h2>
+        <p class="text-dim mb-0">A snapshot of what's hiring today.</p>
+      </div>
+      <a href="{% url 'jobs:list' %}" class="btn btn-outline-glossy btn-sm">View all roles</a>
+    </div>
+
+    {% if featured_jobs %}
+    <div class="row g-4">
+      {% for job in featured_jobs %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card-rats h-100 p-4 d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h3 class="h5 mb-0">{{ job.title }}</h3>
+            <span class="badge-status violet">{{ job.get_employment_type_display }}</span>
+          </div>
+          <div class="text-dim small mb-3"><i class="bi bi-geo-alt me-1"></i>{{ job.location }} · {{ job.department }}</div>
+          <p class="mb-3" style="flex-grow:1;">{{ job.description|truncatewords:20 }}</p>
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="fw-semibold" style="color: var(--text-hi);">{{ job.salary_range_display }}</span>
+            <a href="{% url 'jobs:detail' job.pk %}" class="btn btn-ghost-sm">View role</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state glass-panel">
+      <div class="icon-glow"><i class="bi bi-briefcase"></i></div>
+      <p class="mb-0">No open roles just yet — check back soon.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="glass-panel p-5 text-center">
+      <h2 class="h3 mb-2">Built for both sides of the hiring table</h2>
+      <p class="text-dim mb-4">HR teams manage the funnel. Applicants track every step. Nobody's left guessing.</p>
+      <div class="row g-4 text-start">
+        <div class="col-md-4">
+          <i class="bi bi-send-check fs-3 text-violet mb-2 d-block"></i>
+          <h3 class="h6">Apply in seconds</h3>
+          <p class="text-dim small mb-0">Upload a resume, add a cover letter, and track status changes live.</p>
+        </div>
+        <div class="col-md-4">
+          <i class="bi bi-kanban fs-3 text-violet mb-2 d-block"></i>
+          <h3 class="h6">Screen with clarity</h3>
+          <p class="text-dim small mb-0">Shortlist, schedule interviews, and leave notes — all in one place.</p>
+        </div>
+        <div class="col-md-4">
+          <i class="bi bi-bar-chart-line fs-3 text-violet mb-2 d-block"></i>
+          <h3 class="h6">Decide with data</h3>
+          <p class="text-dim small mb-0">Funnel and pipeline charts show exactly where candidates stand.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

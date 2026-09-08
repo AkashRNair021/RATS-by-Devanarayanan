@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Schedule Interview · RATS{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width: 700px;">
+  <a href="{% url 'applications:detail' application.pk %}" class="text-dim small"><i class="bi bi-arrow-left me-1"></i>Back to application</a>
+
+  <div class="glass-panel p-4 p-md-5 mt-3">
+    <h1 class="h4 mb-1">Schedule interview</h1>
+    <p class="text-dim mb-4">
+      With <strong style="color: var(--text-hi);">{{ application.applicant.get_full_name|default:application.applicant.username }}</strong>
+      for {{ application.job.title }}
+    </p>
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Date & time</label>
+          {{ form.scheduled_for }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Mode</label>
+          {{ form.mode }}
+        </div>
+        <div class="col-12">
+          <label class="form-label">Location / meeting link</label>
+          {{ form.location_or_link }}
+        </div>
+        <div class="col-12">
+          <label class="form-label">Interviewer</label>
+          {{ form.interviewer }}
+        </div>
+        <div class="col-12">
+          <label class="form-label">Notes</label>
+          {{ form.notes }}
+        </div>
+      </div>
+      <button type="submit" class="btn btn-glossy w-100 mt-4">Confirm interview</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}My Applications · RATS{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 mb-4">My applications</h1>
+
+  {% if applications %}
+  <div class="row g-4">
+    {% for app in applications %}
+    <div class="col-md-6">
+      <div class="card-rats h-100 p-4">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <div>
+            <h2 class="h5 mb-0">{{ app.job.title }}</h2>
+            <span class="text-dim small">{{ app.job.department }} · {{ app.job.location }}</span>
+          </div>
+          <span class="badge-status {{ app.status_color }}">{{ app.get_status_display }}</span>
+        </div>
+        <div class="progress-rats my-3">
+          <div class="fill" data-progress="{{ app.progress_percent }}"></div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="text-dim small">Applied {{ app.applied_at|date:"M j, Y" }}</span>
+          <a href="{% url 'applications:detail' app.pk %}" class="btn btn-ghost-sm">View details</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state glass-panel">
+    <div class="icon-glow"><i class="bi bi-send"></i></div>
+    <p class="mb-3">You haven't applied to any roles yet.</p>
+    <a href="{% url 'jobs:list' %}" class="btn btn-glossy">Browse open roles</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
