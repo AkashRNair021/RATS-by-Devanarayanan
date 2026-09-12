@@ -14,20 +14,34 @@ class Command(BaseCommand):
         # Use existing HR admin (created via create_hr_admin) or warn if missing
         hr = User.objects.filter(role=User.Role.HR).first()
         if not hr:
-            self.stdout.write(self.style.WARNING('No HR admin exists. Skipping demo job creation.'))
+            hr = User.objects.create_user(
+                username='hr_demo',
+                password='demopass123',
+                email='hr@ratsdemo.com',
+                first_name='HR',
+                last_name='Admin',
+                role=User.Role.HR,
+                is_staff=True,
+                is_superuser=True
+            )
+            self.stdout.write(self.style.SUCCESS(f'Created HR admin: {hr.username} / demopass123'))
         else:
-            self.stdout.write(self.style.SUCCESS(f'Using HR admin: {hr.username}'))
+            self.stdout.write(self.style.SUCCESS(f'Using existing HR admin: {hr.username}'))
 
-        applicant, created = User.objects.get_or_create(
-            username='applicant_demo',
-            defaults={
-                'email': 'applicant@ratsdemo.com', 'first_name': 'Sam', 'last_name': 'Rivera',
-                'role': User.Role.APPLICANT,
-            }
-        )
+        applicant = User.objects.filter(username='applicant_demo').first()
+        created = False
+        if not applicant:
+            applicant = User.objects.create_user(
+                username='applicant_demo',
+                password='demopass123',
+                email='applicant@ratsdemo.com',
+                first_name='Sam',
+                last_name='Rivera',
+                role=User.Role.APPLICANT,
+            )
+            created = True
+
         if created:
-            applicant.set_password('demopass123')
-            applicant.save()
             ApplicantProfile.objects.get_or_create(user=applicant)
             self.stdout.write(self.style.SUCCESS('Created applicant user: applicant_demo / demopass123'))
 
